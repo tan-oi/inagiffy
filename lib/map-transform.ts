@@ -1,3 +1,5 @@
+//contains core logic to transform LLM returned data to something which ReactFlow accepts
+
 import {
   SheetData,
   APIEdge,
@@ -31,6 +33,7 @@ function calculateHierarchicalLayout(
 
   const levelWidth = new Map<number, number>();
 
+  //recursion to generate the positions for the tree format
   function layoutNode(nodeId: string, level: number): number {
     const nodeChildren = children.get(nodeId) || [];
 
@@ -64,6 +67,7 @@ export function transformMapData(
   apiData: APIResponse,
   onShowResources: (data: SheetData) => void
 ): { nodes: ReactFlowNode[]; edges: ReactFlowEdge[] } {
+  //passing raw nodes and edges data to get their connections as well as position
   const positions = calculateHierarchicalLayout(apiData.nodes, apiData.edges);
 
   const nodes: ReactFlowNode[] = apiData.nodes.map((node) => {
@@ -71,7 +75,7 @@ export function transformMapData(
 
     return {
       id: node.id,
-      type: "learning",
+      type: "learning", //custom node name
       position,
       data: {
         title: node.label,

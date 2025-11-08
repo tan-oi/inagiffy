@@ -2,6 +2,7 @@ import { GoogleGenAI } from "@google/genai";
 import { NextRequest, NextResponse } from "next/server";
 import * as z from "zod";
 
+//zod schema to parse the structured output returned by LLM
 export const mapSchema = z.object({
   nodes: z.array(
     z.object({
@@ -35,6 +36,7 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const { topic, level } = body;
 
+    //check to make sure there is a topic provided
     if (!topic || typeof topic !== "string") {
       return NextResponse.json(
         { error: "Topic is required and must be a string" },
@@ -42,6 +44,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    //check to make sure there is a experience level provided
     if (!level || typeof level !== "string") {
       return NextResponse.json(
         { error: "Level is required and must be a string" },
@@ -143,8 +146,6 @@ export async function POST(req: NextRequest) {
       },
     });
 
-    console.log(response.text);
-
     if (!response.text) {
       throw new Error("No response text received from AI model");
     }
@@ -160,6 +161,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    //parsing llm returned output
     const map = mapSchema.parse(parsedJson);
 
     return NextResponse.json(
@@ -169,8 +171,7 @@ export async function POST(req: NextRequest) {
       }
     );
   } catch (error) {
-    console.error("Error in generate-map API:", error);
-
+    //catching of error due to invalid format
     if (error instanceof z.ZodError) {
       return NextResponse.json(
         {
